@@ -1,0 +1,46 @@
+# WICHTIG: Nach dem Anpassen dieser Datei musst du in Raycast den Befehl
+# "Hyper-O Tastenkombinationen aktualisieren" ausführen, damit die Änderungen
+# durch das main.py-Skript in eine Karabiner-Konfigurationsdatei umgewandelt
+# und in Karabiner importiert werden.
+
+title: "Hyper+o Launcher"
+
+apps:
+  b: "Google Chrome" # B = Browser (C war schon für Code belegt)
+
+  c: "Visual Studio Code" # C = Code
+
+  e:
+    app: "com.microsoft.Excel"
+    mode: "b" # E = Excel (hier per Bundle-ID)
+
+  f: "Finder" # F = Finder
+
+  g: "https://google.com/" # G = Google (im Standardbrowser öffnen)
+
+  ki: "ChatGPT" # K = KI (ChatGPT)
+
+  ka: "Google Calendar" # GC = Google Calendar (Safari-Webclip-App)
+
+  m: "Thunderbird" # M = Mail (Thunderbird als Mailprogramm)
+
+  o: "Obsidian" # O = Obsidian (hier direkt erster Buchstabe)
+
+  p:
+    app: "com.microsoft.Powerpoint"
+    mode: "b" # P = PowerPoint (hier per Bundle-ID)
+
+  s: "Signal" # S = Signal (Messenger)
+
+  t: "iTerm" # T = Terminal (iTerm als Terminal-App)
+
+  v: "Preview" # V = Vorschau (Preview)
+
+  wh: "WhatsApp" # WH = WhatsApp (Abkürzung „wh“ für WhatsApp)
+
+  yt: "https://www.youtube.com" # YT = YouTube (im Standardbrowser öffnen)
+
+  wo:
+    app: "com.microsoft.Word"
+    mode: "b" # WO = Word (hier per Bundle-ID)
+
