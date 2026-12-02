@@ -1,0 +1,15 @@
+# Hyper+D: den letzten Download verarbeiten (D wie Downloads).
+#
+# Die Einträge rufen Raycast-Script-Commands aus ~/dev/raycast-scripts auf.
+# Format: raycast://script-commands/<Dateiname ohne Endung>
+# Über Raycast laufen sie mit Raycasts Rechten (Zugriff auf ~/Downloads,
+# Finder steuern) und zeigen ihre Rückmeldung als kurze Einblendung.
+#
+# Nach dem Anpassen in Raycast "Hyper-Tastenkombinationen aktualisieren" ausführen.
+
+leader: d
+
+title: "Hyper+d Downloads"
+
+apps:
+  m: "raycast://script-commands/download-hierher" # M = Move here (in den Ordner des vordersten Finder-Fensters)

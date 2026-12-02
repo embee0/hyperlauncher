@@ -3,12 +3,12 @@ revision = 3
 requires-python = ">=3.11"
 
 [options]
-exclude-newer = "2026-03-25T09:50:10.874857Z"
+exclude-newer = "2026-11-25T09:50:27.195671Z"
 exclude-newer-span = "P7D"
 
 [[package]]
 name = "karabiner-hyper-o-launcher"
-version = "0.1.0"
+version = "0.2.0"
 source = { virtual = "." }
 dependencies = [
     { name = "pyyaml" },

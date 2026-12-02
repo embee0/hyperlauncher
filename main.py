@@ -1,60 +1,141 @@
-import yaml
+"""Erzeugt Karabiner-Regeln für Hyper+<Taste>-Gruppen aus YAML-Dateien.
+
+Jede Datei hyper_<taste>.yaml in diesem Ordner beschreibt eine Gruppe:
+Hyper+<taste> drücken, danach eine kurze Tastenfolge tippen.
+
+Aufruf:
+    uv run main.py            # Regeln erzeugen und in karabiner.json schreiben
+    uv run main.py --dry-run  # nur zeigen, was sich ändern würde
+"""
+
 import json
+import os
+import re
+import sys
+from datetime import datetime
 from pathlib import Path
 from shutil import copy2
 
+import yaml
 
-# ---------- Hilfsfunktionen ----------
+HERE = Path(__file__).parent
+KARABINER_PATH = Path.home() / ".config/karabiner/karabiner.json"
+HYPER_MODIFIERS = ["right_control", "right_shift", "right_option", "right_command"]
 
-def load_yaml_config(path: Path) -> dict:
-    with open(path) as f:
-        return yaml.safe_load(f)
+# Deutsche Tastatur: Karabiner arbeitet mit US-Tastencodes, Y und Z sind vertauscht.
+DE_MAP = {"y": "z", "z": "y"}
+
+URL_PATTERN = re.compile(r"^[a-z][a-z0-9+.-]*://", re.IGNORECASE)
+UNSAFE_CHARS = set('"$`\\')
 
 
-def validate_sequences(apps: dict) -> None:
-    """Fehler werfen, wenn ein kurzer Shortcut Präfix eines längeren ist."""
+# ---------- Konfiguration laden und prüfen ----------
+
+def load_groups() -> list[dict]:
+    """Alle hyper_*.yaml laden. Fehlt `leader`, gilt die Taste aus dem Dateinamen."""
+    groups = []
+    for path in sorted(HERE.glob("hyper_*.yaml")):
+        with open(path) as f:
+            config = yaml.safe_load(f) or {}
+        leader = str(config.get("leader", path.stem.removeprefix("hyper_"))).lower()
+        groups.append({
+            "file": path.name,
+            "leader": leader,
+            "title": config.get("title", f"Hyper+{leader} Launcher"),
+            "apps": config.get("apps") or {},
+        })
+    if not groups:
+        raise SystemExit("Keine hyper_*.yaml gefunden.")
+    return groups
+
+
+def validate_groups(groups: list[dict]) -> None:
+    seen_leaders, seen_titles = {}, {}
+    for g in groups:
+        where = g["file"]
+        if not re.fullmatch(r"[a-z]", g["leader"]):
+            raise ValueError(f"{where}: leader muss ein einzelner Buchstabe a–z sein, nicht '{g['leader']}'.")
+        if g["leader"] in seen_leaders:
+            raise ValueError(f"{where}: Starttaste '{g['leader']}' ist schon in {seen_leaders[g['leader']]} belegt.")
+        if g["title"] in seen_titles:
+            raise ValueError(f"{where}: Titel '{g['title']}' ist schon in {seen_titles[g['title']]} vergeben.")
+        seen_leaders[g["leader"]] = where
+        seen_titles[g["title"]] = where
+        if not g["apps"]:
+            raise ValueError(f"{where}: keine Einträge unter apps.")
+        validate_sequences(g["apps"], where)
+        for seq, appinfo in g["apps"].items():
+            app = appinfo if isinstance(appinfo, str) else appinfo.get("app", "")
+            if not app or UNSAFE_CHARS & set(app):
+                raise ValueError(f"{where}: '{seq}' hat ein leeres Ziel oder enthält \" $ ` \\ – nicht erlaubt.")
+
+
+def validate_sequences(apps: dict, where: str) -> None:
+    """Fehler werfen, wenn ein Kürzel ungültig oder Präfix eines längeren ist."""
     for seq in apps:
+        if not re.fullmatch(r"[a-z]+", str(seq)):
+            raise ValueError(f"{where}: Kürzel '{seq}' darf nur aus Buchstaben a–z bestehen.")
         for other in apps:
             if seq != other and other.startswith(seq):
-                raise ValueError(
-                    f"Fehler in hyper_apps.yaml: '{seq}' ist Präfix von '{other}'. Bitte ändern."
-                )
+                raise ValueError(f"{where}: '{seq}' ist Präfix von '{other}'. Bitte ändern.")
 
 
-def make_app_entries(seq: str, appinfo: dict | str) -> list[dict]:
-    """Erzeuge Manipulatoren für eine App-Sequenz beliebiger Länge."""
+def check_foreign_hyper_keys(groups: list[dict], rules: list[dict], own_descriptions: set[str]) -> None:
+    """Abbrechen, wenn eine Starttaste schon von einer fremden Hyper-Regel benutzt wird."""
+    for rule in rules:
+        if rule.get("description") in own_descriptions:
+            continue
+        for m in rule.get("manipulators", []):
+            frm = m.get("from", {})
+            mandatory = frm.get("modifiers", {}).get("mandatory", [])
+            if not all(mod in mandatory for mod in HYPER_MODIFIERS):
+                continue
+            for g in groups:
+                if frm.get("key_code") == DE_MAP.get(g["leader"], g["leader"]):
+                    raise ValueError(
+                        f"Hyper+{g['leader']} ist schon belegt durch die Regel "
+                        f"„{rule.get('description', '(ohne Beschreibung)')}“."
+                    )
 
-    # --- URL- und App-Erkennung ---
+
+# ---------- Manipulatoren erzeugen ----------
+
+def make_command(appinfo: dict | str) -> tuple[str, str]:
+    """Shell-Befehl und Anzeigename für einen Eintrag."""
     if isinstance(appinfo, str):
         app = appinfo
-        if app.startswith("http://") or app.startswith("https://"):
-            cmd = f'open "{app}"'
-        else:
-            cmd = f'open -a "{app}"'
+        # Links aller Art (https://, raycast://, obsidian:// …) direkt öffnen
+        cmd = f'open "{app}"' if URL_PATTERN.match(app) else f'open -a "{app}"'
     else:
         app = appinfo["app"]
         mode = appinfo.get("mode", "a")
+        if mode not in ("a", "b"):
+            raise ValueError(f"mode muss 'a' oder 'b' sein, nicht '{mode}'.")
         cmd = f'open -{mode} "{app}"'
+    return cmd, app
 
+
+def make_app_entries(leader: str, seq: str, appinfo: dict | str) -> list[dict]:
+    """Erzeuge Manipulatoren für eine Sequenz beliebiger Länge."""
+    cmd, app = make_command(appinfo)
+    active = f"hyper_{leader}_active"
     manipulators = []
     parts = list(seq)
 
     for i in range(len(parts)):
-        prefix = "".join(parts[:i+1])
-        varname = f"hyper_o_{prefix}_pressed"
+        prefix = "".join(parts[:i + 1])
+        varname = f"hyper_{leader}_{prefix}_pressed"
 
         if i == 0:
-            condition = {"type": "variable_if", "name": "hyper_o_active", "value": 1}
+            condition = {"type": "variable_if", "name": active, "value": 1}
         else:
             prev_prefix = "".join(parts[:i])
-            condition = {"type": "variable_if", "name": f"hyper_o_{prev_prefix}_pressed", "value": 1}
+            condition = {"type": "variable_if", "name": f"hyper_{leader}_{prev_prefix}_pressed", "value": 1}
 
-        # --- Mapping für deutsche Tastatur: Y/Z vertauscht ---
-        de_map = {"y": "z", "z": "y"}
-        from_key = de_map.get(parts[i], parts[i])
+        from_key = DE_MAP.get(parts[i], parts[i])
 
         if i < len(parts) - 1:
-            # Prefix-Schritt
+            # Präfix-Schritt
             manipulators.append({
                 "type": "basic",
                 "conditions": [condition],
@@ -64,17 +145,17 @@ def make_app_entries(seq: str, appinfo: dict | str) -> list[dict]:
                 },
                 "to": [
                     {"set_variable": {"name": varname, "value": 1}},
-                    {"set_variable": {"name": "hyper_o_active", "value": 0}}
+                    {"set_variable": {"name": active, "value": 0}}
                 ],
-                "description": f"Hyper+o {prefix} (prefix)"
+                "description": f"Hyper+{leader} {prefix} (prefix)"
             })
         else:
-            # Letzter Schritt: App oder URL starten + Reset
+            # Letzter Schritt: App oder Link öffnen + alles zurücksetzen
             reset_vars = [
-                {"set_variable": {"name": "hyper_o_active", "value": 0}}
+                {"set_variable": {"name": active, "value": 0}}
             ] + [
-                {"set_variable": {"name": f"hyper_o_{''.join(parts[:j])}_pressed", "value": 0}}
-                for j in range(1, len(parts)+1)
+                {"set_variable": {"name": f"hyper_{leader}_{''.join(parts[:j])}_pressed", "value": 0}}
+                for j in range(1, len(parts) + 1)
             ]
             manipulators.append({
                 "type": "basic",
@@ -84,99 +165,120 @@ def make_app_entries(seq: str, appinfo: dict | str) -> list[dict]:
                     "modifiers": {"mandatory": [], "optional": ["any"]}
                 },
                 "to": [{"shell_command": cmd}] + reset_vars,
-                "description": f"Hyper+o {seq} → {app}"
+                "description": f"Hyper+{leader} {seq} → {app}"
             })
 
     return manipulators
 
 
-def build_all_manipulators(apps: dict, title: str) -> list[dict]:
+def build_rule(group: dict) -> dict:
+    leader, apps = group["leader"], group["apps"]
+    active = f"hyper_{leader}_active"
     manipulators = []
 
     # Starter-Regel
     manipulators.append({
         "type": "basic",
         "from": {
-            "key_code": "o",
+            "key_code": DE_MAP.get(leader, leader),
             "modifiers": {
-                "mandatory": ["right_control","right_shift","right_option","right_command"],
+                "mandatory": list(HYPER_MODIFIERS),
                 "optional": ["caps_lock"]
             }
         },
-        "to": [{"set_variable": {"name": "hyper_o_active", "value": 1}}],
-        "description": "Hyper+o (start prefix)"
+        "to": [{"set_variable": {"name": active, "value": 1}}],
+        "description": f"Hyper+{leader} (start prefix)"
     })
 
-    # Regeln für Apps, sortiert: lange Sequenzen zuerst
+    # Lange Sequenzen zuerst
     for seq, appinfo in sorted(apps.items(), key=lambda x: -len(x[0])):
-        manipulators.extend(make_app_entries(seq, appinfo))
+        manipulators.extend(make_app_entries(leader, seq, appinfo))
 
-    # Catch-Alls
+    # Falsche Taste: Zustand zurücksetzen
     manipulators.append({
         "type": "basic",
-        "conditions": [{"type": "variable_if", "name": "hyper_o_active", "value": 1}],
+        "conditions": [{"type": "variable_if", "name": active, "value": 1}],
         "from": {"any": "key_code"},
-        "to": [{"set_variable": {"name": "hyper_o_active", "value": 0}}],
-        "description": "Reset Hyper+o state on wrong key"
+        "to": [{"set_variable": {"name": active, "value": 0}}],
+        "description": f"Reset Hyper+{leader} state on wrong key"
     })
 
     for seq in apps:
         for i in range(1, len(seq)):
-            prefix = seq[:i]
-            varname = f"hyper_o_{prefix}_pressed"
+            varname = f"hyper_{leader}_{seq[:i]}_pressed"
             manipulators.append({
                 "type": "basic",
                 "conditions": [{"type": "variable_if", "name": varname, "value": 1}],
                 "from": {"any": "key_code"},
                 "to": [
                     {"set_variable": {"name": varname, "value": 0}},
-                    {"set_variable": {"name": "hyper_o_active", "value": 0}}
+                    {"set_variable": {"name": active, "value": 0}}
                 ],
                 "description": f"Reset {varname} on wrong key"
             })
 
-    return manipulators
+    return {"description": f"{group['title']} rules", "manipulators": manipulators}
 
 
-def patch_karabiner_config(new_rule: dict, title: str) -> None:
-    karabiner_path = Path.home() / ".config/karabiner/karabiner.json"
+# ---------- Karabiner-Konfiguration patchen ----------
 
-    # Backup
-    backup_path = karabiner_path.with_suffix(".json.bak")
-    copy2(karabiner_path, backup_path)
-    print(f"📂 Backup erstellt: {backup_path}")
-
-    with open(karabiner_path) as f:
+def patch_karabiner_config(new_rules: list[dict], groups: list[dict], dry_run: bool) -> None:
+    with open(KARABINER_PATH) as f:
         config = json.load(f)
 
-    for profile in config.get("profiles", []):
-        if profile.get("selected"):
-            rules = profile.setdefault("complex_modifications", {}).setdefault("rules", [])
-            rules = [r for r in rules if not r.get("description", "").startswith(title)]
-            rules.append(new_rule)
-            profile["complex_modifications"]["rules"] = rules
-            break
+    profile = next((p for p in config.get("profiles", []) if p.get("selected")), None)
+    if profile is None:
+        raise SystemExit("Kein aktives Karabiner-Profil gefunden.")
+    rules = profile.setdefault("complex_modifications", {}).setdefault("rules", [])
 
-    with open(karabiner_path, "w") as f:
+    own = {r["description"] for r in new_rules}
+    check_foreign_hyper_keys(groups, rules, own)
+
+    changes = []
+    for new in new_rules:
+        idx = next((i for i, r in enumerate(rules) if r.get("description") == new["description"]), None)
+        if idx is None:
+            rules.append(new)
+            changes.append(f"neu:       {new['description']} ({len(new['manipulators'])} Manipulatoren)")
+        elif rules[idx] != new:
+            rules[idx] = new
+            changes.append(f"geändert:  {new['description']} ({len(new['manipulators'])} Manipulatoren)")
+        else:
+            changes.append(f"unverändert: {new['description']}")
+
+    for line in changes:
+        print("  " + line)
+
+    if not any(not c.startswith("unverändert") for c in changes):
+        print("✅ Nichts zu tun, karabiner.json bleibt, wie sie ist.")
+        return
+    if dry_run:
+        print("🔎 Probelauf: nichts geschrieben.")
+        return
+
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup_path = KARABINER_PATH.with_name(f"karabiner.json.bak-{stamp}")
+    copy2(KARABINER_PATH, backup_path)
+    print(f"📂 Backup: {backup_path}")
+
+    tmp = KARABINER_PATH.with_suffix(".json.tmp")
+    with open(tmp, "w") as f:
         json.dump(config, f, indent=2)
-
-    print(f"✅ Neue Regeln direkt in {karabiner_path} eingetragen.")
+    os.replace(tmp, KARABINER_PATH)
+    print(f"✅ Regeln in {KARABINER_PATH} eingetragen.")
 
 
 # ---------- Main ----------
 
 def main():
-    config_path = Path(__file__).parent / "hyper_apps.yaml"
-    config = load_yaml_config(config_path)
-    title = config.get("title", "Hyper+o Launcher")
-    apps = config["apps"]
-
-    validate_sequences(apps)
-
-    manipulators = build_all_manipulators(apps, title)
-    new_rule = {"description": f"{title} rules", "manipulators": manipulators}
-
-    patch_karabiner_config(new_rule, title)
+    dry_run = "--dry-run" in sys.argv[1:]
+    groups = load_groups()
+    try:
+        validate_groups(groups)
+        new_rules = [build_rule(g) for g in groups]
+        patch_karabiner_config(new_rules, groups, dry_run)
+    except ValueError as e:
+        raise SystemExit(f"❌ {e}")
 
 
 if __name__ == "__main__":

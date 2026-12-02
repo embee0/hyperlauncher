@@ -1,7 +1,10 @@
-# WICHTIG: Nach dem Anpassen dieser Datei musst du in Raycast den Befehl
-# "Hyper-O Tastenkombinationen aktualisieren" ausführen, damit die Änderungen
-# durch das main.py-Skript in eine Karabiner-Konfigurationsdatei umgewandelt
-# und in Karabiner importiert werden.
+# Hyper+O: Programme und Webseiten öffnen (O wie Open).
+#
+# WICHTIG: Nach dem Anpassen dieser Datei in Raycast den Befehl
+# "Hyper-Tastenkombinationen aktualisieren" ausführen. Er verarbeitet alle
+# hyper_*.yaml in diesem Ordner und trägt die Regeln in Karabiner ein.
+
+leader: o
 
 title: "Hyper+o Launcher"
 
@@ -13,8 +16,6 @@ apps:
   co: "Visual Studio Code"
 
   ch: "ChatGPT"
-
-  cl: "Claude"
 
   e:
     app: "com.microsoft.Excel"
