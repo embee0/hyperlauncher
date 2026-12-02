@@ -26,3 +26,5 @@ apps:
   i: "raycast://extensions/Codely/google-chrome/new-incognito-window" # I = Inkognito-Fenster
 
   l: "raycast://extensions/micbr/chrome-lesezeichen/markdown-link" # L = Link des aktuellen Tabs als [Titel](URL) kopieren
+
+  m: "raycast://extensions/micbr/chrome-lesezeichen/meistbesucht" # M = Meistbesuchte Seiten (Chrome-Verlauf, absteigend)

@@ -7,7 +7,7 @@ Current groups:
 | File | Leader | Purpose |
 |---|---|---|
 | `hyper_o.yaml` | Hyper+`o` | **O**pen apps and websites |
-| `hyper_b.yaml` | Hyper+`b` | **B**rowser: tab search, bookmarks (switch to open tab), history, incognito, copy tab as Markdown link |
+| `hyper_b.yaml` | Hyper+`b` | **B**rowser: tab search, bookmarks (switch to open tab), history, incognito, copy tab as Markdown link, most visited sites |
 | `hyper_d.yaml` | Hyper+`d` | Process the latest **D**ownload (Downloads Manager extension + own script commands from `~/dev/raycast-scripts`) |
 
 ### Run
