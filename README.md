@@ -7,7 +7,7 @@ Current groups:
 | File | Leader | Purpose |
 |---|---|---|
 | `hyper_o.yaml` | Hyper+`o` | **O**pen apps and websites |
-| `hyper_d.yaml` | Hyper+`d` | Process the latest **D**ownload (Raycast script commands from `~/dev/raycast-scripts`) |
+| `hyper_d.yaml` | Hyper+`d` | Process the latest **D**ownload (Downloads Manager extension + own script commands from `~/dev/raycast-scripts`) |
 
 ### Run
 
@@ -16,7 +16,7 @@ uv run main.py --dry-run   # show what would change, write nothing
 uv run main.py             # write the rules into karabiner.json
 ```
 
-Or use the Raycast command **“Hyper-Tastenkombinationen aktualisieren”** (`~/dev/raycast-scripts/update_karabiner_hyper_o_launcher.sh`). Karabiner picks up the change immediately.
+Or use the Raycast command **“Hyper: Tastenkürzel aktualisieren”** (`~/dev/raycast-scripts/update_karabiner_hyper_o_launcher.sh`). Karabiner picks up the change immediately.
 
 ### Group file format
 
@@ -34,6 +34,29 @@ apps:
 - **Sequences** are one or more letters. Longer sequences are matched first; a sequence must not be a prefix of another in the same group (`m` and `mo` → error).
 - **Raycast script commands:** `raycast://script-commands/<file name without extension>`. They run with Raycast’s permissions (e.g. access to `~/Downloads`, controlling Finder) and show their output as a HUD. The first deeplink call may ask for confirmation.
 - **German layout:** Y and Z are swapped automatically, for leaders too.
+
+### Commands that live only in Raycast
+
+Some commands belong to a group but get no Hyper key (e.g. to avoid a key conflict). List them under `raycast_only`; they produce no Karabiner rule and only show up in the overview. The alias is a reminder — set it in Raycast itself (find the command, ⌘K, “Add Alias”).
+
+```yaml
+raycast_only:
+  - command: "raycast://script-commands/download-ins-vault"
+    alias: "dv"
+```
+
+### Overview
+
+```bash
+uv run uebersicht.py      # all groups
+uv run uebersicht.py d    # only Hyper+D
+```
+
+Raycast commands **“Hyper: Übersicht”** and **“Download: Übersicht”** show the same. Raycast entries are listed by their real title (read from the script header or the extension’s `package.json`), so the overview never goes stale; a missing script is flagged.
+
+### Naming convention for Raycast commands
+
+Own script commands are titled `Area: action` with `packageName` = area, e.g. `Download: hierher verschieben`, `Hyper: Tastenkürzel aktualisieren`, `mbqw: deploy`. Typing the area in Raycast lists all commands of that area — for `download` also those of the Downloads Manager extension. Aliases follow the Hyper letters: area letter + key (`dm`, `dv`).
 
 ### Adding a new group
 

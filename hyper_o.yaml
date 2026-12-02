@@ -1,7 +1,7 @@
 # Hyper+O: Programme und Webseiten öffnen (O wie Open).
 #
 # WICHTIG: Nach dem Anpassen dieser Datei in Raycast den Befehl
-# "Hyper-Tastenkombinationen aktualisieren" ausführen. Er verarbeitet alle
+# "Hyper: Tastenkürzel aktualisieren" ausführen. Er verarbeitet alle
 # hyper_*.yaml in diesem Ordner und trägt die Regeln in Karabiner ein.
 
 leader: o

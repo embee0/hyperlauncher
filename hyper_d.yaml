@@ -7,7 +7,7 @@
 # Über Raycast laufen sie mit Raycasts Rechten (Zugriff auf ~/Downloads,
 # Finder steuern) und zeigen ihre Rückmeldung als kurze Einblendung.
 #
-# Nach dem Anpassen in Raycast "Hyper-Tastenkombinationen aktualisieren" ausführen.
+# Nach dem Anpassen in Raycast "Hyper: Tastenkürzel aktualisieren" ausführen.
 
 leader: d
 
@@ -20,5 +20,9 @@ apps:
 
   o: "raycast://extensions/thomas/downloads-manager/open-latest-download" # O = Open (Downloads Manager: Open Latest Download)
 
-# Nicht unter Hyper+D, nur in Raycast (Alias dort vergeben):
-#   "Letzten Download ins Vault" – raycast://script-commands/download-ins-vault
+# Nicht unter Hyper+D, nur in Raycast aufrufbar. Erscheint in der Übersicht
+# ("Hyper: Übersicht" / "Download: Übersicht"). Den Alias in Raycast selbst
+# vergeben (Befehl suchen, ⌘K, "Add Alias"); hier steht er nur zur Erinnerung.
+raycast_only:
+  - command: "raycast://script-commands/download-ins-vault"
+    alias: "dv"

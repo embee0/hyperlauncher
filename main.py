@@ -43,6 +43,8 @@ def load_groups() -> list[dict]:
             "leader": leader,
             "title": config.get("title", f"Hyper+{leader} Launcher"),
             "apps": config.get("apps") or {},
+            # nur für die Übersicht (uebersicht.py), erzeugt keine Karabiner-Regeln
+            "raycast_only": config.get("raycast_only") or [],
         })
     if not groups:
         raise SystemExit("Keine hyper_*.yaml gefunden.")
