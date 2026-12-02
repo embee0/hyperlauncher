@@ -8,7 +8,13 @@ title: "Hyper+o Launcher"
 apps:
   b: "Google Chrome" # B = Browser (C war schon für Code belegt)
 
-  c: "Visual Studio Code" # C = Code
+  cl: "Claude"
+
+  co: "Visual Studio Code"
+
+  ch: "ChatGPT"
+
+  cl: "Claude"
 
   e:
     app: "com.microsoft.Excel"
@@ -26,23 +32,31 @@ apps:
 
   m: "Thunderbird" # M = Mail (Thunderbird als Mailprogramm)
 
-  o: "Obsidian" # O = Obsidian (hier direkt erster Buchstabe)
+  o: "Obsidian" # O = Obsidian
 
-  p:
+  p:  # P = PowerPoint (hier per Bundle-ID)
     app: "com.microsoft.Powerpoint"
-    mode: "b" # P = PowerPoint (hier per Bundle-ID)
+    mode: "b" 
+
+  r: "Readdown" # R = Readdown (Markdown-Reader)
 
   s: "Signal" # S = Signal (Messenger)
 
-  t: "iTerm" # T = Terminal (iTerm als Terminal-App)
+  te: "iTerm" # TE = Terminal (iTerm als Terminal-App)
+
+  th: "Threema Work Beta" # TH = Threema Work (Messenger)
+
+  tw: "https://x.com/home" # TW = Twitter bzw. X (im Standardbrowser öffnen)
 
   v: "Preview" # V = Vorschau (Preview)
 
   wh: "WhatsApp" # WH = WhatsApp (Abkürzung „wh“ für WhatsApp)
 
-  y: "YouTube"
+  y: "https://www.youtube.com/" # Y = YouTube (im Standardbrowser öffnen)
 
-  wo:
+  wo:  # WO = Word (hier per Bundle-ID)
     app: "com.microsoft.Word"
-    mode: "b" # WO = Word (hier per Bundle-ID)
+    mode: "b" 
+
+  z: "Zotero"
 
