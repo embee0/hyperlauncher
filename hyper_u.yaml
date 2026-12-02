@@ -23,3 +23,5 @@ apps:
   lf: "https://lfbo.kultus-bw.de/lfb/" # LF = LFB-Online (Fortbildungsverwaltung)
 
   le: "https://moodle.lehrerfortbildung-bw.de/" # LE = LFB-Moodle (Lehrerfortbildung BW)
+
+  lt: "raycast://extensions/micbr/chrome-lesezeichen/lfb-termin" # LT = LFB-Termin aus der Zwischenablage öffnen (überbrückt abgelaufene Anmeldung)
