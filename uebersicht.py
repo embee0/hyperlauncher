@@ -68,7 +68,10 @@ def render(groups: list[dict]) -> str:
         lines.append(f"Hyper+{g['leader'].upper()}   {g['title']}")
         width = max(len(seq) for seq in g["apps"])
         for seq in sorted(g["apps"]):
-            lines.append(f"  {seq.upper():<{width}}  {describe(g['apps'][seq])}")
+            text = describe(g["apps"][seq])
+            if g["web_tabs"] and text.endswith("(Web)"):
+                text = text.replace("(Web)", "(Web, wechselt zu offenem Tab)")
+            lines.append(f"  {seq.upper():<{width}}  {text}")
         if g["raycast_only"]:
             lines.append("")
             lines.append("  Nur in Raycast (Alias):")

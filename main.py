@@ -15,6 +15,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 from shutil import copy2
+from urllib.parse import quote
 
 import yaml
 
@@ -26,6 +27,11 @@ HYPER_MODIFIERS = ["right_control", "right_shift", "right_option", "right_comman
 DE_MAP = {"y": "z", "z": "y"}
 
 URL_PATTERN = re.compile(r"^[a-z][a-z0-9+.-]*://", re.IGNORECASE)
+WEB_PATTERN = re.compile(r"^https?://", re.IGNORECASE)
+
+# Web-Adressen über die eigene Raycast-Erweiterung öffnen (~/dev/raycast-chrome-lesezeichen):
+# ist die Seite schon in einem Chrome-Tab offen, wird dorthin gewechselt.
+TAB_DEEPLINK = "raycast://extensions/micbr/chrome-lesezeichen/oeffnen?arguments="
 UNSAFE_CHARS = set('"$`\\')
 
 
@@ -45,6 +51,8 @@ def load_groups() -> list[dict]:
             "apps": config.get("apps") or {},
             # nur für die Übersicht (uebersicht.py), erzeugt keine Karabiner-Regeln
             "raycast_only": config.get("raycast_only") or [],
+            # web_tabs: true → http(s)-Ziele wechseln zu einem offenen Tab statt neu zu öffnen
+            "web_tabs": bool(config.get("web_tabs", False)),
         })
     if not groups:
         raise SystemExit("Keine hyper_*.yaml gefunden.")
@@ -102,12 +110,19 @@ def check_foreign_hyper_keys(groups: list[dict], rules: list[dict], own_descript
 
 # ---------- Manipulatoren erzeugen ----------
 
-def make_command(appinfo: dict | str) -> tuple[str, str]:
+def make_command(appinfo: dict | str, web_tabs: bool = False) -> tuple[str, str]:
     """Shell-Befehl und Anzeigename für einen Eintrag."""
     if isinstance(appinfo, str):
         app = appinfo
-        # Links aller Art (https://, raycast://, obsidian:// …) direkt öffnen
-        cmd = f'open "{app}"' if URL_PATTERN.match(app) else f'open -a "{app}"'
+        if web_tabs and WEB_PATTERN.match(app):
+            # URL als JSON-Argument, vollständig prozentkodiert (keine Shell-Sonderzeichen)
+            arg = quote(json.dumps({"url": app}), safe="")
+            cmd = f'open "{TAB_DEEPLINK}{arg}"'
+        elif URL_PATTERN.match(app):
+            # Links aller Art (https://, raycast://, obsidian:// …) direkt öffnen
+            cmd = f'open "{app}"'
+        else:
+            cmd = f'open -a "{app}"'
     else:
         app = appinfo["app"]
         mode = appinfo.get("mode", "a")
@@ -117,9 +132,9 @@ def make_command(appinfo: dict | str) -> tuple[str, str]:
     return cmd, app
 
 
-def make_app_entries(leader: str, seq: str, appinfo: dict | str) -> list[dict]:
+def make_app_entries(leader: str, seq: str, appinfo: dict | str, web_tabs: bool = False) -> list[dict]:
     """Erzeuge Manipulatoren für eine Sequenz beliebiger Länge."""
-    cmd, app = make_command(appinfo)
+    cmd, app = make_command(appinfo, web_tabs)
     active = f"hyper_{leader}_active"
     manipulators = []
     parts = list(seq)
@@ -194,7 +209,7 @@ def build_rule(group: dict) -> dict:
 
     # Lange Sequenzen zuerst
     for seq, appinfo in sorted(apps.items(), key=lambda x: -len(x[0])):
-        manipulators.extend(make_app_entries(leader, seq, appinfo))
+        manipulators.extend(make_app_entries(leader, seq, appinfo, group["web_tabs"]))
 
     # Falsche Taste: Zustand zurücksetzen
     manipulators.append({

@@ -33,6 +33,7 @@ apps:
 
 - **Sequences** are one or more letters. Longer sequences are matched first; a sequence must not be a prefix of another in the same group (`m` and `mo` → error).
 - **Raycast script commands:** `raycast://script-commands/<file name without extension>`. They run with Raycast’s permissions (e.g. access to `~/Downloads`, controlling Finder) and show their output as a HUD. The first deeplink call may ask for confirmation.
+- **`web_tabs: true`** (group level): `http(s)` targets go through the own Raycast extension `~/dev/raycast-chrome-lesezeichen` (command `oeffnen`). If the page is already open in a Chrome tab, Chrome switches to it; otherwise it opens a new tab. Active in `hyper_o.yaml`.
 - **German layout:** Y and Z are swapped automatically, for leaders too.
 
 ### Commands that live only in Raycast
