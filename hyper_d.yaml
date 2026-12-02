@@ -17,3 +17,8 @@ apps:
   d: "raycast://extensions/thomas/downloads-manager/show-latest-download" # D = Download zeigen (Downloads Manager: Show Latest Download, im Finder markiert)
 
   m: "raycast://script-commands/download-hierher" # M = Move here (in den Ordner des vordersten Finder-Fensters)
+
+  o: "raycast://extensions/thomas/downloads-manager/open-latest-download" # O = Open (Downloads Manager: Open Latest Download)
+
+# Nicht unter Hyper+D, nur in Raycast (Alias dort vergeben):
+#   "Letzten Download ins Vault" – raycast://script-commands/download-ins-vault
