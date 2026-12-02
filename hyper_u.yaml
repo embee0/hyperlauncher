@@ -1,0 +1,25 @@
+# Hyper+U: Webseiten öffnen (U wie URL).
+#
+# Regel: Programme → Hyper+O, Webseiten → Hyper+U. Eigener Namensraum, d. h.
+# Buchstaben dürfen hier etwas anderes bedeuten als in Hyper+O.
+# Kandidaten für neue Einträge: in "Browser: Meistbesuchte Seiten" (Hyper+B M)
+# die Seiten mit hohem "getippt".
+#
+# Nach dem Anpassen in Raycast "Hyper: Tastenkürzel aktualisieren" ausführen.
+
+leader: u
+
+title: "Hyper+u Webseiten"
+
+# Ist die Seite schon in einem Chrome-Tab offen, wird dorthin gewechselt
+# (auch Unterseiten zählen), sonst neu geöffnet.
+web_tabs: true
+
+apps:
+  y: "https://www.youtube.com/" # Y = YouTube
+
+  t: "https://x.com/home" # T = Twitter (heißt jetzt X)
+
+  lf: "https://lfbo.kultus-bw.de/lfb/" # LF = LFB-Online (Fortbildungsverwaltung)
+
+  le: "https://moodle.lehrerfortbildung-bw.de/" # LE = LFB-Moodle (Lehrerfortbildung BW)

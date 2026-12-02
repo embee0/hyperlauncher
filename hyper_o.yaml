@@ -8,9 +8,8 @@ leader: o
 
 title: "Hyper+o Launcher"
 
-# Web-Adressen (http/https) erst in offenen Chrome-Tabs suchen und dorthin
-# wechseln; nur wenn keiner passt, neu öffnen. Läuft über die Raycast-Erweiterung
-# ~/dev/raycast-chrome-lesezeichen. false = immer neu öffnen wie früher.
+# Webseiten gehören nach Hyper+U (hyper_u.yaml), hier nur Programme.
+# Falls doch eine Web-Adresse hier landet: erst zu offenem Chrome-Tab wechseln.
 web_tabs: true
 
 apps:
@@ -27,8 +26,6 @@ apps:
     mode: "b" # E = Excel (hier per Bundle-ID)
 
   f: "Finder" # F = Finder
-
-  g: "https://google.com/" # G = Google (im Standardbrowser öffnen)
 
   ke: "Keep" # KE = Keep (Google Keep im Standardbrowser öffnen)
 
@@ -52,13 +49,9 @@ apps:
 
   th: "Threema Work Beta" # TH = Threema Work (Messenger)
 
-  tw: "https://x.com/home" # TW = Twitter bzw. X (im Standardbrowser öffnen)
-
   v: "Preview" # V = Vorschau (Preview)
 
   wh: "WhatsApp" # WH = WhatsApp (Abkürzung „wh“ für WhatsApp)
-
-  y: "https://www.youtube.com/" # Y = YouTube (im Standardbrowser öffnen)
 
   wo:  # WO = Word (hier per Bundle-ID)
     app: "com.microsoft.Word"

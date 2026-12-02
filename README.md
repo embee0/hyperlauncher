@@ -6,7 +6,8 @@ Current groups:
 
 | File | Leader | Purpose |
 |---|---|---|
-| `hyper_o.yaml` | Hyper+`o` | **O**pen apps and websites |
+| `hyper_o.yaml` | Hyper+`o` | **O**pen apps (programs only) |
+| `hyper_u.yaml` | Hyper+`u` | Open websites (**U**RL); switches to an open Chrome tab if there is one |
 | `hyper_b.yaml` | Hyper+`b` | **B**rowser: tab search, bookmarks (switch to open tab), history, incognito, copy tab as Markdown link, most visited sites |
 | `hyper_d.yaml` | Hyper+`d` | Process the latest **D**ownload (Downloads Manager extension + own script commands from `~/dev/raycast-scripts`) |
 
@@ -41,7 +42,8 @@ apps:
 
 - **Sequences** are one or more letters. Longer sequences are matched first; a sequence must not be a prefix of another in the same group (`m` and `mo` → error).
 - **Raycast script commands:** `raycast://script-commands/<file name without extension>`. They run with Raycast’s permissions (e.g. access to `~/Downloads`, controlling Finder) and show their output as a HUD. The first deeplink call may ask for confirmation.
-- **`web_tabs: true`** (group level): `http(s)` targets go through the own Raycast extension `~/dev/raycast-chrome-lesezeichen` (command `oeffnen`). If the page is already open in a Chrome tab, Chrome switches to it; otherwise it opens a new tab. Active in `hyper_o.yaml`.
+- **`web_tabs: true`** (group level): `http(s)` targets go through the own Raycast extension `~/dev/raycast-chrome-lesezeichen` (command `oeffnen`). If the page is already open in a Chrome tab, Chrome switches to it; otherwise it opens a new tab. Active in `hyper_u.yaml` (and `hyper_o.yaml`, as a fallback).
+- **Rule of thumb:** programs → Hyper+O, websites → Hyper+U. Each group is its own namespace, so the same letter may mean different things in different groups. Start a new group when you hesitate which letter a new entry should get. Taken as leaders elsewhere: W (delete word), I/J/K/L (arrow keys); S avoided on purpose (too close to ⌘S).
 - **Keystroke entries** (`app` + `keys`): if the app is already in front, the keys are sent at once; otherwise the app is brought to front, then after `delay_ms` (default 250) the keys are sent. Keys use Karabiner's `to` event format.
 - **German layout:** Y and Z are swapped automatically, for leaders too.
 
