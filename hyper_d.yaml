@@ -3,7 +3,7 @@
 # Die Einträge rufen Raycast-Befehle auf: eigene Script-Commands aus
 # ~/dev/raycast-scripts oder Befehle von Erweiterungen
 # (raycast://extensions/<autor>/<erweiterung>/<befehl>).
-# Format: raycast://script-commands/<Dateiname ohne Endung>
+# (Script-Commands: raycast://script-commands/<Dateiname ohne Endung>)
 # Über Raycast laufen sie mit Raycasts Rechten (Zugriff auf ~/Downloads,
 # Finder steuern) und zeigen ihre Rückmeldung als kurze Einblendung.
 #
