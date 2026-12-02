@@ -1,0 +1,28 @@
+# Hyper+B: Browser (Chrome).
+#
+# Raycast-Befehle aus zwei Erweiterungen:
+#   - eigene: ~/dev/raycast-chrome-lesezeichen (Autor micbr)
+#   - Store: "Google Chrome" von Codely
+# T ist ein Tastendruck in Chrome (eigener Eintragstyp, siehe README).
+#
+# Nach dem Anpassen in Raycast "Hyper: Tastenkürzel aktualisieren" ausführen.
+
+leader: b
+
+title: "Hyper+b Browser"
+
+apps:
+  t: # T = Tabs durchsuchen (Chromes eigene Tab-Suche ⌘⇧A, holt Chrome nach vorn)
+    name: "Tab-Suche (Chrome ⌘⇧A)"
+    app: "com.google.Chrome"
+    keys:
+      - key_code: "a"
+        modifiers: ["left_command", "left_shift"]
+
+  b: "raycast://extensions/micbr/chrome-lesezeichen/suchen" # B = Bookmarks (offener Tab wird bevorzugt)
+
+  h: "raycast://extensions/Codely/google-chrome/search-history" # H = History
+
+  i: "raycast://extensions/Codely/google-chrome/new-incognito-window" # I = Inkognito-Fenster
+
+  l: "raycast://extensions/micbr/chrome-lesezeichen/markdown-link" # L = Link des aktuellen Tabs als [Titel](URL) kopieren

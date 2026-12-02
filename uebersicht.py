@@ -46,6 +46,8 @@ def extension_title(ext: str, command: str) -> str | None:
 def describe(target) -> str:
     """Lesbare Beschreibung eines Eintrags."""
     if isinstance(target, dict):
+        if "keys" in target:
+            return target.get("name", target.get("app", "?"))
         app = target.get("app", "?")
         # Bundle-ID wie com.microsoft.Excel → Excel
         return app.rsplit(".", 1)[-1] if target.get("mode") == "b" else app

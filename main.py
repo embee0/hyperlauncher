@@ -78,6 +78,10 @@ def validate_groups(groups: list[dict]) -> None:
             app = appinfo if isinstance(appinfo, str) else appinfo.get("app", "")
             if not app or UNSAFE_CHARS & set(app):
                 raise ValueError(f"{where}: '{seq}' hat ein leeres Ziel oder enthält \" $ ` \\ – nicht erlaubt.")
+            if isinstance(appinfo, dict) and "keys" in appinfo:
+                keys = appinfo["keys"]
+                if not isinstance(keys, list) or not keys or not all(isinstance(k, dict) and "key_code" in k for k in keys):
+                    raise ValueError(f"{where}: '{seq}': keys muss eine Liste von Tasten mit key_code sein.")
 
 
 def validate_sequences(apps: dict, where: str) -> None:
@@ -110,8 +114,14 @@ def check_foreign_hyper_keys(groups: list[dict], rules: list[dict], own_descript
 
 # ---------- Manipulatoren erzeugen ----------
 
-def make_command(appinfo: dict | str, web_tabs: bool = False) -> tuple[str, str]:
-    """Shell-Befehl und Anzeigename für einen Eintrag."""
+def make_actions(appinfo: dict | str, web_tabs: bool = False) -> tuple[list[tuple[list, list]], str]:
+    """Was beim letzten Tastendruck passiert, und der Anzeigename.
+
+    Rückgabe: Liste von Varianten (zusätzliche Bedingungen, to-Ereignisse).
+    Normale Einträge haben eine Variante. Tastendruck-Einträge (`keys`) haben
+    zwei: App ist schon vorne → Tasten sofort senden; sonst App nach vorn holen,
+    kurz warten, dann senden.
+    """
     if isinstance(appinfo, str):
         app = appinfo
         if web_tabs and WEB_PATTERN.match(app):
@@ -123,18 +133,31 @@ def make_command(appinfo: dict | str, web_tabs: bool = False) -> tuple[str, str]
             cmd = f'open "{app}"'
         else:
             cmd = f'open -a "{app}"'
-    else:
-        app = appinfo["app"]
-        mode = appinfo.get("mode", "a")
-        if mode not in ("a", "b"):
-            raise ValueError(f"mode muss 'a' oder 'b' sein, nicht '{mode}'.")
-        cmd = f'open -{mode} "{app}"'
-    return cmd, app
+        return [([], [{"shell_command": cmd}])], app
+
+    app = appinfo["app"]
+    if "keys" in appinfo:
+        # Tastendruck in einer App, app = Bundle-ID
+        keys = [dict(k) for k in appinfo["keys"]]
+        delay = int(appinfo.get("delay_ms", 250))
+        frontmost = {"type": "frontmost_application_if", "bundle_identifiers": [f"^{re.escape(app)}$"]}
+        return [
+            ([frontmost], keys),
+            ([], [
+                {"software_function": {"open_application": {"bundle_identifier": app}}},
+                {"key_code": "vk_none", "hold_down_milliseconds": delay},
+            ] + keys),
+        ], appinfo.get("name", app)
+
+    mode = appinfo.get("mode", "a")
+    if mode not in ("a", "b"):
+        raise ValueError(f"mode muss 'a' oder 'b' sein, nicht '{mode}'.")
+    return [([], [{"shell_command": f'open -{mode} "{app}"'}])], app
 
 
 def make_app_entries(leader: str, seq: str, appinfo: dict | str, web_tabs: bool = False) -> list[dict]:
     """Erzeuge Manipulatoren für eine Sequenz beliebiger Länge."""
-    cmd, app = make_command(appinfo, web_tabs)
+    variants, app = make_actions(appinfo, web_tabs)
     active = f"hyper_{leader}_active"
     manipulators = []
     parts = list(seq)
@@ -174,16 +197,17 @@ def make_app_entries(leader: str, seq: str, appinfo: dict | str, web_tabs: bool 
                 {"set_variable": {"name": f"hyper_{leader}_{''.join(parts[:j])}_pressed", "value": 0}}
                 for j in range(1, len(parts) + 1)
             ]
-            manipulators.append({
-                "type": "basic",
-                "conditions": [condition],
-                "from": {
-                    "key_code": from_key,
-                    "modifiers": {"mandatory": [], "optional": ["any"]}
-                },
-                "to": [{"shell_command": cmd}] + reset_vars,
-                "description": f"Hyper+{leader} {seq} → {app}"
-            })
+            for extra_conditions, events in variants:
+                manipulators.append({
+                    "type": "basic",
+                    "conditions": [condition] + extra_conditions,
+                    "from": {
+                        "key_code": from_key,
+                        "modifiers": {"mandatory": [], "optional": ["any"]}
+                    },
+                    "to": events + reset_vars,
+                    "description": f"Hyper+{leader} {seq} → {app}"
+                })
 
     return manipulators
 

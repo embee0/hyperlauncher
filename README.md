@@ -7,6 +7,7 @@ Current groups:
 | File | Leader | Purpose |
 |---|---|---|
 | `hyper_o.yaml` | Hyper+`o` | **O**pen apps and websites |
+| `hyper_b.yaml` | Hyper+`b` | **B**rowser: tab search, bookmarks (switch to open tab), history, incognito, copy tab as Markdown link |
 | `hyper_d.yaml` | Hyper+`d` | Process the latest **D**ownload (Downloads Manager extension + own script commands from `~/dev/raycast-scripts`) |
 
 ### Run
@@ -29,11 +30,19 @@ apps:
   e:
     app: "com.microsoft.Excel"
     mode: "b"                                        # b = bundle id, a = app name
+  t:                                                 # keystroke in an app
+    name: "Tab-Suche (Chrome ⌘⇧A)"
+    app: "com.google.Chrome"                         # bundle id
+    keys:
+      - key_code: "a"
+        modifiers: ["left_command", "left_shift"]
+    # delay_ms: 250                                  # optional, wait after bringing the app to front
 ```
 
 - **Sequences** are one or more letters. Longer sequences are matched first; a sequence must not be a prefix of another in the same group (`m` and `mo` → error).
 - **Raycast script commands:** `raycast://script-commands/<file name without extension>`. They run with Raycast’s permissions (e.g. access to `~/Downloads`, controlling Finder) and show their output as a HUD. The first deeplink call may ask for confirmation.
 - **`web_tabs: true`** (group level): `http(s)` targets go through the own Raycast extension `~/dev/raycast-chrome-lesezeichen` (command `oeffnen`). If the page is already open in a Chrome tab, Chrome switches to it; otherwise it opens a new tab. Active in `hyper_o.yaml`.
+- **Keystroke entries** (`app` + `keys`): if the app is already in front, the keys are sent at once; otherwise the app is brought to front, then after `delay_ms` (default 250) the keys are sent. Keys use Karabiner's `to` event format.
 - **German layout:** Y and Z are swapped automatically, for leaders too.
 
 ### Commands that live only in Raycast
@@ -66,9 +75,8 @@ Single-key Hyper shortcuts that are not launcher groups live directly in `karabi
 | Key | Rule | Source |
 |---|---|---|
 | Hyper+W | delete last word (⌥⌫) | only in `karabiner.json` |
-| Hyper+T | Chrome tab search: bring Chrome to front, then ⌘⇧A (250 ms pause if Chrome was not in front) | `handgemacht/hyper_t_chrome_tabsuche.json` |
 
-To restore a hand-made rule, insert the JSON from `handgemacht/` into the active profile's `complex_modifications.rules`.
+(Hyper+T existed briefly as a hand-made Chrome tab search; it moved to Hyper+B T on 2026-12-02 and is gone.)
 
 ### Adding a new group
 
