@@ -1,0 +1,32 @@
+{
+  "description": "Hyper-T: Chrome-Tabsuche (⌘⇧A)",
+  "manipulators": [
+    {
+      "type": "basic",
+      "description": "Chrome ist schon vorne: Tabsuche sofort öffnen",
+      "conditions": [
+        { "type": "frontmost_application_if", "bundle_identifiers": ["^com\\.google\\.Chrome$"] }
+      ],
+      "from": {
+        "key_code": "t",
+        "modifiers": { "mandatory": ["right_command", "right_option", "right_control", "right_shift"], "optional": ["caps_lock"] }
+      },
+      "to": [
+        { "key_code": "a", "modifiers": ["left_command", "left_shift"] }
+      ]
+    },
+    {
+      "type": "basic",
+      "description": "Sonst: Chrome nach vorn holen, kurz warten, dann Tabsuche",
+      "from": {
+        "key_code": "t",
+        "modifiers": { "mandatory": ["right_command", "right_option", "right_control", "right_shift"], "optional": ["caps_lock"] }
+      },
+      "to": [
+        { "software_function": { "open_application": { "bundle_identifier": "com.google.Chrome" } } },
+        { "key_code": "vk_none", "hold_down_milliseconds": 250 },
+        { "key_code": "a", "modifiers": ["left_command", "left_shift"] }
+      ]
+    }
+  ]
+}

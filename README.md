@@ -58,6 +58,17 @@ Raycast commands **“Hyper: Übersicht”** and **“Download: Übersicht”** 
 
 Own script commands are titled `Area: action` with `packageName` = area, e.g. `Download: hierher verschieben`, `Hyper: Tastenkürzel aktualisieren`, `mbqw: deploy`. Typing the area in Raycast lists all commands of that area — for `download` also those of the Downloads Manager extension. Aliases follow the Hyper letters: area letter + key (`dm`, `dv`).
 
+### Hand-made Hyper rules (not generated)
+
+Single-key Hyper shortcuts that are not launcher groups live directly in `karabiner.json`. The generator leaves them alone and refuses to use their keys as leaders.
+
+| Key | Rule | Source |
+|---|---|---|
+| Hyper+W | delete last word (⌥⌫) | only in `karabiner.json` |
+| Hyper+T | Chrome tab search: bring Chrome to front, then ⌘⇧A (250 ms pause if Chrome was not in front) | `handgemacht/hyper_t_chrome_tabsuche.json` |
+
+To restore a hand-made rule, insert the JSON from `handgemacht/` into the active profile's `complex_modifications.rules`.
+
 ### Adding a new group
 
 Create `hyper_<letter>.yaml`, run `--dry-run`, then run for real. Nothing else needs to change.
