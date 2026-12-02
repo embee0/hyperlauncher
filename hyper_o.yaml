@@ -7,6 +7,8 @@
 leader: o
 
 title: "Hyper+o Launcher"
+label: "Programme"   # Anzeigename in der Übersicht
+order: 1          # Reihenfolge in der Übersicht
 
 # Webseiten gehören nach Hyper+U (hyper_u.yaml), hier nur Programme.
 # Falls doch eine Web-Adresse hier landet: erst zu offenem Chrome-Tab wechseln.

@@ -23,8 +23,14 @@ HERE = Path(__file__).parent
 KARABINER_PATH = Path.home() / ".config/karabiner/karabiner.json"
 HYPER_MODIFIERS = ["right_control", "right_shift", "right_option", "right_command"]
 
-# Deutsche Tastatur: Karabiner arbeitet mit US-Tastencodes, Y und Z sind vertauscht.
-DE_MAP = {"y": "z", "z": "y"}
+# Deutsche Tastatur: Karabiner arbeitet mit US-Tastencodes, Y und Z sind vertauscht,
+# Umlaute liegen auf den US-Tasten [ ; '.
+DE_MAP = {"y": "z", "z": "y", "ü": "open_bracket", "ö": "semicolon", "ä": "quote"}
+
+# Übersichtsfenster: in jeder Gruppe Hyper+<Starttaste>, dann Ü
+OVERVIEW_KEY = "ü"
+VIEWER = HERE / "viewer/hyper-uebersicht"
+OVERVIEW_HTML = HERE / "build/uebersicht.html"
 
 URL_PATTERN = re.compile(r"^[a-z][a-z0-9+.-]*://", re.IGNORECASE)
 WEB_PATTERN = re.compile(r"^https?://", re.IGNORECASE)
@@ -53,6 +59,9 @@ def load_groups() -> list[dict]:
             "raycast_only": config.get("raycast_only") or [],
             # web_tabs: true → http(s)-Ziele wechseln zu einem offenen Tab statt neu zu öffnen
             "web_tabs": bool(config.get("web_tabs", False)),
+            # nur für die Übersicht: Anzeigename und Reihenfolge
+            "label": config.get("label"),
+            "order": config.get("order", 99),
         })
     if not groups:
         raise SystemExit("Keine hyper_*.yaml gefunden.")
@@ -87,8 +96,10 @@ def validate_groups(groups: list[dict]) -> None:
 def validate_sequences(apps: dict, where: str) -> None:
     """Fehler werfen, wenn ein Kürzel ungültig oder Präfix eines längeren ist."""
     for seq in apps:
-        if not re.fullmatch(r"[a-z]+", str(seq)):
-            raise ValueError(f"{where}: Kürzel '{seq}' darf nur aus Buchstaben a–z bestehen.")
+        if not re.fullmatch(r"[a-zäöü]+", str(seq)):
+            raise ValueError(f"{where}: Kürzel '{seq}' darf nur aus Buchstaben a–z und äöü bestehen.")
+        if seq == OVERVIEW_KEY:
+            raise ValueError(f"{where}: '{OVERVIEW_KEY}' ist für die Übersicht reserviert.")
         for other in apps:
             if seq != other and other.startswith(seq):
                 raise ValueError(f"{where}: '{seq}' ist Präfix von '{other}'. Bitte ändern.")
@@ -134,6 +145,10 @@ def make_actions(appinfo: dict | str, web_tabs: bool = False) -> tuple[list[tupl
         else:
             cmd = f'open -a "{app}"'
         return [([], [{"shell_command": cmd}])], app
+
+    if appinfo.get("overview"):
+        # Übersichtsfenster mit dieser Gruppe hervorgehoben
+        return [([], [{"shell_command": f'"{VIEWER}" "{OVERVIEW_HTML}" {appinfo["overview"]}'}])], "Übersicht"
 
     app = appinfo["app"]
     if "keys" in appinfo:
@@ -231,8 +246,10 @@ def build_rule(group: dict) -> dict:
         "description": f"Hyper+{leader} (start prefix)"
     })
 
-    # Lange Sequenzen zuerst
-    for seq, appinfo in sorted(apps.items(), key=lambda x: -len(x[0])):
+    # Lange Sequenzen zuerst; Ü (Übersicht) gibt es in jeder Gruppe
+    entries = dict(apps)
+    entries[OVERVIEW_KEY] = {"overview": leader}
+    for seq, appinfo in sorted(entries.items(), key=lambda x: -len(x[0])):
         manipulators.extend(make_app_entries(leader, seq, appinfo, group["web_tabs"]))
 
     # Falsche Taste: Zustand zurücksetzen
@@ -320,6 +337,11 @@ def main():
         patch_karabiner_config(new_rules, groups, dry_run)
     except ValueError as e:
         raise SystemExit(f"❌ {e}")
+    if not dry_run:
+        from uebersicht import write_html  # erst hier, uebersicht importiert main
+        print(f"🗺️  Übersicht: {write_html(OVERVIEW_HTML)}")
+        if not VIEWER.exists():
+            print("⚠️  Übersichtsfenster noch nicht gebaut: viewer/build.sh ausführen.")
 
 
 if __name__ == "__main__":

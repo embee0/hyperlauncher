@@ -8,3 +8,7 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Übersicht: erzeugt
+build/
+viewer/hyper-uebersicht

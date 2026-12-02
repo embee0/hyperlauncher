@@ -1,0 +1,36 @@
+# Hyper-Tasten, die keine Gruppe sind. Nur für die Übersicht (Hyper+<Gruppe> Ü);
+# der Generator erzeugt daraus keine Regeln. Quelle: wo die Taste eingerichtet ist.
+
+einzeltasten:
+  # Pfeiltasten in der Grundposition (rechte Hand bleibt auf J K L)
+  - keys: "J"
+    text: "← Pfeil links"
+    quelle: "Karabiner"
+  - keys: "I"
+    text: "↑ Pfeil hoch"
+    quelle: "Karabiner"
+  - keys: "K"
+    text: "↓ Pfeil runter"
+    quelle: "Karabiner"
+  - keys: "L"
+    text: "→ Pfeil rechts"
+    quelle: "Karabiner"
+
+  - keys: "W"
+    text: "Letztes Wort löschen (⌥⌫)"
+    quelle: "Karabiner"
+
+  - keys: "F"
+    text: "Dateisuche"
+    quelle: "Raycast"
+    art: "Raycast"
+
+  - keys: "G"
+    text: "Google-Suche"
+    quelle: "Raycast"
+    art: "Raycast"
+
+  - keys: "N"
+    text: "Raycast Notes"
+    quelle: "Raycast"
+    art: "Raycast"

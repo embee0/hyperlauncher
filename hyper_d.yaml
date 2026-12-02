@@ -12,6 +12,8 @@
 leader: d
 
 title: "Hyper+d Downloads"
+label: "Downloads"   # Anzeigename in der Übersicht
+order: 4          # Reihenfolge in der Übersicht
 
 apps:
   d: "raycast://extensions/thomas/downloads-manager/show-latest-download" # D = Download zeigen (Downloads Manager: Show Latest Download, im Finder markiert)

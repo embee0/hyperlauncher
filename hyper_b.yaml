@@ -10,6 +10,8 @@
 leader: b
 
 title: "Hyper+b Browser"
+label: "Browser"   # Anzeigename in der Übersicht
+order: 3          # Reihenfolge in der Übersicht
 
 apps:
   t: # T = Tabs durchsuchen (Chromes eigene Tab-Suche ⌘⇧A, holt Chrome nach vorn)

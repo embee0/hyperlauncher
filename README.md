@@ -57,14 +57,16 @@ raycast_only:
     alias: "dv"
 ```
 
-### Overview
+### Overview window (Hyper+<group> Ü)
 
-```bash
-uv run uebersicht.py      # all groups
-uv run uebersicht.py d    # only Hyper+D
-```
+In **every group, Ü opens the overview**: a large borderless window with all Hyper keys, the current group highlighted. **Esc**, space, Q or a click outside closes it. Ü is reserved; the generator adds it to each group automatically.
 
-Raycast commands **“Hyper: Übersicht”** and **“Download: Übersicht”** show the same. Raycast entries are listed by their real title (read from the script header or the extension’s `package.json`), so the overview never goes stale; a missing script is flagged.
+- `main.py` writes `build/uebersicht.html` on every run (from all `hyper_*.yaml` plus `einzeltasten.yaml`), so the window opens instantly. Raycast titles are read from the script headers / extension `package.json`.
+- The window is a tiny native app: `viewer/main.swift` (Cocoa + WebKit, no dependencies). Build once with `viewer/build.sh` (needs `swiftc` from the Command Line Tools). The binary `viewer/hyper-uebersicht` and `build/` are not in git.
+- `einzeltasten.yaml`: Hyper keys that are not groups (arrow keys, delete word, Raycast hotkeys F/G/N), shown in their own card. Display only.
+- Optional per group: `label` (card title) and `order` (position).
+- Text version: `uv run uebersicht.py [leader]`. Raycast: “Hyper: Übersicht”, “Download: Übersicht” open the window too.
+- Umlauts are allowed in sequences (`ä ö ü` → Karabiner `quote`, `semicolon`, `open_bracket`).
 
 ### Naming convention for Raycast commands
 

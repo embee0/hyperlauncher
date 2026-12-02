@@ -10,6 +10,8 @@
 leader: u
 
 title: "Hyper+u Webseiten"
+label: "Webseiten"   # Anzeigename in der Übersicht
+order: 2          # Reihenfolge in der Übersicht
 
 # Ist die Seite schon in einem Chrome-Tab offen, wird dorthin gewechselt
 # (auch Unterseiten zählen), sonst neu geöffnet.
