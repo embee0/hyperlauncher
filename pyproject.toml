@@ -1,5 +1,5 @@
 [project]
-name = "karabiner-hyper-o-launcher"
+name = "hyperlauncher"
 version = "0.2.0"
 description = "Generate Karabiner Hyper+key launcher groups from YAML"
 readme = "README.md"
@@ -9,4 +9,4 @@ dependencies = [
 ]
 
 [project.scripts]
-hyper-o-launcher = "main:main"
+hyperlauncher = "main:main"

@@ -1,6 +1,6 @@
-## Karabiner Hyper Launcher
+## Hyperlauncher
 
-Generate Karabiner-Elements rules for **Hyper+key groups**: press Hyper plus a leader key (e.g. `o`), then type a short sequence to open an app, a URL, or a Raycast command. Each group lives in its own YAML file; the script patches your active Karabiner profile and keeps a timestamped backup.
+(`~/dev/hyperlauncher`, formerly `karabiner_hyper_o_launcher`.) Generate Karabiner-Elements rules for **Hyper+key groups**: press Hyper plus a leader key (e.g. `o`), then type a short sequence to open an app, a URL, or a Raycast command. Each group lives in its own YAML file; the script patches your active Karabiner profile and keeps a timestamped backup.
 
 Current groups:
 
@@ -18,7 +18,7 @@ uv run main.py --dry-run   # show what would change, write nothing
 uv run main.py             # write the rules into karabiner.json
 ```
 
-Or use the Raycast command **“Hyper: Tastenkürzel aktualisieren”** (`~/dev/raycast-scripts/update_karabiner_hyper_o_launcher.sh`). Karabiner picks up the change immediately.
+Or use the Raycast command **“Hyper: Tastenkürzel aktualisieren”** (`~/dev/raycast-scripts/update_hyperlauncher.sh`). Karabiner picks up the change immediately.
 
 ### Group file format
 
