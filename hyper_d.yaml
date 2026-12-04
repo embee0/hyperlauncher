@@ -22,6 +22,8 @@ apps:
 
   o: "raycast://extensions/thomas/downloads-manager/open-latest-download" # O = Open (Downloads Manager: Open Latest Download)
 
+  z: "raycast://script-commands/download-zu-zotero" # Z = Zotero (letzten Download als Kopie in Zotero, danach in den Papierkorb)
+
 # Nicht unter Hyper+D, nur in Raycast aufrufbar. Erscheint in der Übersicht
 # ("Hyper: Übersicht" / "Download: Übersicht"). Den Alias in Raycast selbst
 # vergeben (Befehl suchen, ⌘K, "Add Alias"); hier steht er nur zur Erinnerung.
